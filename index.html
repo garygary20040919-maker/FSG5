@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三國幻戰｜出卡查詢</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1008;--ink-f:#8a7060;--paper:#f5f0e8;--pw:#ede6d6;--pd:#d9cdb8;
+  --red:#c0392b;--red-bg:#fdf0ee;--red-bd:rgba(192,57,43,0.3);
+  --teal:#1a5c5c;--teal-bg:#e8f4f2;--teal-bd:rgba(26,92,92,0.3);
+  --gold:#b8860b;--bd:rgba(26,16,8,0.15);--bds:rgba(26,16,8,0.3)
+}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(26,16,8,.04) 31px,rgba(26,16,8,.04) 32px)}
+header{background:var(--ink);color:#f5f0e8;padding:1.4rem 1.5rem 1.25rem;position:relative;overflow:hidden}
+header::before{content:'☯';position:absolute;right:-8px;top:-18px;font-size:110px;opacity:.05;line-height:1}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--gold),var(--teal))}
+.h-sub{font-size:10px;letter-spacing:4px;opacity:.4;margin-bottom:4px}
+header h1{font-family:'Noto Serif TC',serif;font-size:22px;font-weight:700;letter-spacing:2px}
+header h1 em{color:var(--gold);font-style:normal}
+header p{font-size:11px;opacity:.4;margin-top:5px}
+.h-badges{display:flex;gap:6px;margin-top:8px}
+.h-badge{font-size:10px;padding:2px 9px;border-radius:20px;background:rgba(255,255,255,.1);opacity:.6}
+main{max-width:940px;margin:0 auto;padding:1.25rem 1rem 3rem}
+
+/* dual layout */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:640px){.dual{grid-template-columns:1fr}}
+
+.slot-box{border-radius:4px;border:1px solid var(--bds);overflow:hidden}
+.slot-box.a{border-top:3px solid var(--red)}.slot-box.b{border-top:3px solid var(--teal)}
+.slot-head{padding:.7rem 1rem;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--bd)}
+.slot-head.a{background:rgba(192,57,43,.05)}.slot-head.b{background:rgba(26,92,92,.05)}
+.badge{width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;
+  font-family:'Noto Serif TC',serif;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.a .badge{background:var(--red);color:#fff}.b .badge{background:var(--teal);color:#fff}
+.slot-ttl{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:600;letter-spacing:1px}
+.slot-info{font-size:10px;color:var(--ink-f);margin-left:auto}
+.slot-body{padding:.85rem 1rem;background:var(--pw)}
+
+/* chain inputs */
+.chain-lbl{font-size:10px;color:var(--ink-f);letter-spacing:1px;margin-bottom:7px;font-family:'Noto Serif TC',serif}
+.chain{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.c-row{display:flex;align-items:center;gap:5px}
+.c-num{width:18px;font-size:10px;color:var(--ink-f);text-align:right;flex-shrink:0;font-family:'Noto Serif TC',serif}
+.c-arr{font-size:12px;color:var(--ink-f);opacity:.35;flex-shrink:0}
+.c-inp{flex:1;height:32px;font-size:13px;padding:0 9px;border:1px solid var(--bds);
+  border-radius:3px;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',sans-serif}
+.c-inp:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(184,134,11,.15)}
+.c-inp::placeholder{color:var(--ink-f);opacity:.45;font-size:11px}
+.c-inp.has{border-color:rgba(26,16,8,.4);background:var(--pd)}
+.c-clr{width:22px;height:22px;border:none;background:none;cursor:pointer;color:var(--ink-f);
+  font-size:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.c-clr:hover{background:var(--red-bg);color:var(--red)}
+
+/* suggestions */
+.sugs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px;min-height:0}
+.sug{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--paper);
+  cursor:pointer;transition:.12s;font-family:'Noto Sans TC',sans-serif}
+.sug.a{border:1px solid var(--red-bd);color:var(--red)}.sug.a:hover{background:var(--red);color:#fff}
+.sug.b{border:1px solid var(--teal-bd);color:var(--teal)}.sug.b:hover{background:var(--teal);color:#fff}
+
+/* match bar */
+.match-bar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-f);
+  margin-bottom:8px;padding:5px 8px;background:var(--paper);border-radius:3px;border:1px solid var(--bd)}
+.mdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.mdot.g{background:#4caf50}.mdot.w{background:var(--gold)}.mdot.n{background:var(--red)}
+
+/* action btns */
+.act-btns{display:flex;gap:5px}
+.btn-go{height:32px;padding:0 14px;font-family:'Noto Serif TC',serif;font-size:12px;
+  letter-spacing:1px;cursor:pointer;border-radius:3px;transition:.15s;white-space:nowrap}
+.btn-go.a{background:var(--red);color:#fff;border:1px solid var(--red)}.btn-go.a:hover{background:#a93226}
+.btn-go.b{background:var(--teal);color:#fff;border:1px solid var(--teal)}.btn-go.b:hover{background:#134848}
+.btn-rst{height:32px;padding:0 11px;font-size:12px;cursor:pointer;background:transparent;
+  border:1px solid var(--bds);border-radius:3px;color:var(--ink-f);
+  font-family:'Noto Serif TC',serif;letter-spacing:1px}
+.btn-rst:hover{background:var(--pd);color:var(--ink)}
+
+/* results */
+.results{margin-top:.75rem;display:flex;flex-direction:column;gap:1rem}
+.res-block{border:1px solid var(--bds);border-radius:4px;overflow:hidden}
+.res-block.a{border-top:3px solid var(--red)}.res-block.b{border-top:3px solid var(--teal)}
+.res-head{padding:.65rem 1.2rem;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
+.res-head.a{background:var(--red-bg)}.res-head.b{background:var(--teal-bg)}
+.res-ttl{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:600;letter-spacing:1px}
+.res-ttl.a{color:var(--red)}.res-ttl.b{color:var(--teal)}
+.res-cnt{font-size:11px;color:var(--ink-f);margin-left:auto}
+.res-query{font-size:11px;color:var(--ink-f);padding:5px 1.2rem;background:var(--pd);
+  border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.q-chip{background:var(--paper);border:1px solid var(--bds);border-radius:3px;padding:1px 7px;font-size:11px}
+.q-arr{color:var(--ink-f);font-size:10px}
+.poss-list{padding:.75rem 1.2rem;background:var(--pw);display:flex;flex-direction:column;gap:.7rem}
+.poss{background:var(--paper);border:1px solid var(--bd);border-radius:3px;overflow:hidden}
+.poss-h{padding:5px 10px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--bd)}
+.poss-h.a{background:rgba(192,57,43,.05)}.poss-h.b{background:rgba(26,92,92,.05)}
+.poss-n{font-family:'Noto Serif TC',serif;font-size:12px;font-weight:600}
+.poss-n.a{color:var(--red)}.poss-n.b{color:var(--teal)}
+.poss-meta{font-size:10px;color:var(--ink-f)}
+.card-seq{padding:8px 10px;display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.card-seq::-webkit-scrollbar{height:3px}
+.card-seq::-webkit-scrollbar-thumb{background:var(--bds);border-radius:2px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;padding:5px 7px;
+  border-radius:3px;border:1px solid var(--bd);background:var(--pw);flex-shrink:0;min-width:42px;text-align:center}
+.chip .cp{font-size:9px;color:var(--ink-f);margin-bottom:2px}
+.chip .cn{font-size:12px;color:var(--ink);white-space:nowrap}
+.no-res{padding:1.2rem;text-align:center;color:var(--ink-f);font-size:13px;background:var(--pw)}
+.no-res-hint{font-size:11px;margin-top:5px;opacity:.7}
+footer{text-align:center;padding:1.2rem;font-size:11px;color:var(--ink-f);
+  border-top:1px solid var(--bd);letter-spacing:1px;margin-top:1rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-sub">三國幻戰機台</div>
+  <h1>出卡<em>精準查詢</em>工具</h1>
+  <p>依序輸入已出的卡（最多 5 張），張數越多結果越精準</p>
+  <div class="h-badges">
+    <span class="h-badge">A槽 1 組序列・405 張</span>
+    <span class="h-badge">B槽 12 組序列・519 張</span>
+  </div>
+</header>
+<main>
+  <div class="dual">
+    <!-- A -->
+    <div class="slot-box a">
+      <div class="slot-head a">
+        <span class="badge a">A</span>
+        <span class="slot-ttl">A 槽查詢</span>
+        <span class="slot-info" id="si-a">1 組序列</span>
+      </div>
+      <div class="slot-body">
+        <div class="chain-lbl">依出牌順序輸入（第 1 張必填）</div>
+        <div class="chain" id="ch-a"></div>
+        <div class="sugs" id="sg-a"></div>
+        <div class="match-bar" id="mb-a" style="display:none">
+          <span class="mdot" id="md-a"></span><span id="mt-a"></span>
+        </div>
+        <div class="act-btns">
+          <button class="btn-go a" onclick="go('a')">查詢 A 槽</button>
+          <button class="btn-rst" onclick="rst('a')">重置</button>
+        </div>
+      </div>
+    </div>
+    <!-- B -->
+    <div class="slot-box b">
+      <div class="slot-head b">
+        <span class="badge b">B</span>
+        <span class="slot-ttl">B 槽查詢</span>
+        <span class="slot-info" id="si-b">12 組序列</span>
+      </div>
+      <div class="slot-body">
+        <div class="chain-lbl">依出牌順序輸入（第 1 張必填）</div>
+        <div class="chain" id="ch-b"></div>
+        <div class="sugs" id="sg-b"></div>
+        <div class="match-bar" id="mb-b" style="display:none">
+          <span class="mdot" id="md-b"></span><span id="mt-b"></span>
+        </div>
+        <div class="act-btns">
+          <button class="btn-go b" onclick="go('b')">查詢 B 槽</button>
+          <button class="btn-rst" onclick="rst('b')">重置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="results" id="results"></div>
+</main>
+<footer>三國幻戰出卡精準查詢工具</footer>
+<script>
+const SEQS={a:[["夏侯惇","大刀闊斧","劉羽禪","輕勇飛鈴","郭嘉","刀鋒之影","羽石精靈","甄宓","雪羽飄零","魯肅","電閃雷鳴","小喬","穿雲裂石","袁紹","翻天覆地","寒刺熊","周泰","風卷殘雲","步練師","百花飄零","貂蟬","如火燎原","張郃","烈刃之息","曹操","蝶影飛舞","炎鹿","劉羽禪","天妒纏鎖","大喬","暴雷之舞","于禁","輕勇飛鈴","甄宓","草船借箭","袁紹","一錘定音","徐晃","閃炫獅","虎嘯龍吟","關銀屏","大刀闊斧","呂玲綺","電閃雷鳴","馬雲祿","滔滔不絕","袁紹","大刀闊斧","甄宓","混亂陣法","閃炫獅","小喬","輕勇飛鈴","王異","連環火攻","寒刺熊","步練師","暴雷之舞","劉羽禪","草船借箭","寒刺熊","許褚","威震蒼穹","周泰","烈刃之息","關銀屏","一錘定音","左慈","炎鹿","翻天覆地","夏侯惇","怒吼威脅","祝融","百花飄零","徐晃","閃炫獅","雪羽飄零","袁紹","電閃雷鳴","馬雲祿","威震蒼穹","張郃","如火燎原","呂玲綺","虎嘯龍吟","震天虎","于禁","笑裡藏刀","王異","輕勇飛鈴","威震蒼穹","馬雲祿","暴雷之舞","劉羽禪","草船借箭","閃炫獅","曹操","百花飄零","周瑜","風卷殘雲","呂玲綺","雪羽飄零","張郃","鋒芒所向","袁紹","輕勇飛鈴","小喬","震天虎","刀鋒之影","甄宓","大刀闊斧","貂蟬","穿雲裂石","左慈","滔滔不絕","王異","天妒纏鎖","劉羽禪","炎鹿","電閃雷鳴","周泰","威震蒼穹","大喬","大刀闊斧","關銀屏","笑裡藏刀","張飛","蝶影飛舞","祝融","一擊必殺","袁紹","如火燎原","寒刺熊","徐晃","輕勇飛鈴","電閃雷鳴","小喬","一錘定音","劉羽禪","混亂陣法","馬超","暴雷之舞","左慈","風卷殘雲","關銀屏","勢如破竹","魯肅","笑裡藏刀","周泰","輕勇飛鈴","袁紹","雪羽飄零","祝融","羽石精靈","烈刃之息","郭嘉","笑裡藏刀","呂玲綺","草船借箭","王異","穿雲裂石","徐晃","百花飄零","劉羽禪","雪羽飄零","張郃","炎鹿","一錘定音","于禁","笑裡藏刀","關銀屏","鋒芒所向","夏侯惇","蝶影飛舞","馬雲祿","刀鋒之影","甘寧","大刀闊斧","震天虎","周瑜","夏侯惇","翻天覆地","張郃","一錘定音","于禁","風卷殘雲","炎鹿","劉羽禪","草船借箭","呂玲綺","橫槍躍馬","袁紹","百花飄零","貂蟬","雪羽飄零","甄宓","連環火攻","關銀屏","刀鋒之影","炎鹿","魯肅","電閃雷鳴","劉羽禪","怒吼威脅","大喬","威震蒼穹","步練師","滔滔不絕","震天虎","呂玲綺","混亂陣法","王異","輕勇飛鈴","徐晃","暴雷之舞","許褚","鋒芒所向","張郃","風卷殘雲","關羽","閃炫獅","蝶影飛舞","貂蟬","如火燎原","甄宓","大刀闊斧","貂蟬","輕勇飛鈴","關羽","風卷殘雲","魯肅","烈刃之息","小喬","閃炫獅","蝶影飛舞","劉羽禪","連環火攻","大喬","翻天覆地","震天虎","張飛","一錘定音","關銀屏","一擊必殺","寒刺熊","周泰","百花飄零","甄宓","如火燎原","閃炫獅","步練師","威震蒼穹","張郃","雪羽飄零","袁紹","刀鋒之影","徐晃","震天虎","勢如破竹","呂玲綺","如火燎原","祝融","輕勇飛鈴","郭嘉","笑裡藏刀","劉羽禪","草船借箭","甘寧","大刀闊斧","寒刺熊","刀鋒之影","魯肅","翻天覆地","劉羽禪","風卷殘雲","張飛","百花飄零","羽石精靈","大喬","雪羽飄零","貂蟬","一錘定音","小喬","橫槍躍馬","王異","混亂陣法","袁紹","輕勇飛鈴","左慈","威震蒼穹","魯肅","翻天覆地","呂玲綺","烈刃之息","周泰","電閃雷鳴","許褚","震天虎","鋒芒所向","劉羽禪","暴雷之舞","于禁","蝶影飛舞","夏侯惇","如火燎原","張郃","刀鋒之影","徐晃","百花飄零","袁紹","草船借箭","甘寧","滔滔不絕","馬雲祿","寒刺熊","小喬","暴雷之舞","劉羽禪","鋒芒所向","夏侯惇","一錘定音","關羽","羽石精靈","一擊必殺","魯肅","烈刃之息","周泰","蝶影飛舞","關銀屏","如火燎原","大喬","大刀闊斧","寒刺熊","步練師","刀鋒之影","呂玲綺","勢如破竹","炎鹿","徐晃","暴雷之舞","曹操","威震蒼穹","貂蟬","草船借箭","閃炫獅","左慈","滔滔不絕","夏侯惇","混亂陣法","震天虎","小喬","電閃雷鳴","祝融","羽石精靈","蝶影飛舞","炎鹿","馬超","周泰","甄宓","羽石精靈","馬雲祿","風卷殘雲","馬超","暴雷之舞","左慈","百花飄零","貂蟬","天妒纏鎖","閃炫獅","小喬","電閃雷鳴","魯肅","鋒芒所向","袁紹","一錘定音","周瑜","橫槍躍馬","夏侯惇","雪羽飄零","張郃","滔滔不絕","周泰","輕勇飛鈴","劉羽禪","混亂陣法","震天虎","于禁","刀鋒之影","甄宓","虎嘯龍吟","炎鹿","關銀屏","風卷殘雲","徐晃","蝶影飛舞","祝融","如火燎原","貂蟬","怒吼威脅","寒刺熊","步練師","笑裡藏刀","夏侯惇","草船借箭","魯肅"]],b:[["樂進","刀光血影","糜夫人","鋒芒畢露","龐德","策謀颶風","諸葛亮","金靈蟾","無堅不陷","無堅不摧","諸葛亮","畫地為牢","呂布","暗箭傷人","粉身碎骨","樂進","策謀颶風","龐德","暗箭傷人","凌統","鋒芒畢露","孫堅","粉身碎骨","孫權","無堅不陷","靈嘶貓","糜夫人","疾風斬影","龐德","無堅不摧","姜維","無堅不陷","諸葛亮","靈嘶貓","碎骨盾斬","黃月英","無堅不陷","孫權","暗箭傷人","樂進","畫地為牢","凌統","鋒芒畢露","龐德","粉身碎骨"],["凌統","靈嘶貓","粉身碎骨","諸葛亮","畫地為牢","樂進","暗箭傷人","孫權","無堅不陷","黃月英","粉身碎骨","龐德","鋒芒畢露","無堅不陷","姜維","無堅不摧","龐德","疾風斬影","糜夫人","碎骨盾斬","無堅不陷","孫權","粉身碎骨","孫堅","鋒芒畢露","凌統","暗箭傷人","龐德","策謀颶風","樂進","畫地為牢","諸葛亮","無堅不摧","靈嘶貓","無堅不陷","金靈蟾","諸葛亮","策謀颶風","龐德","鋒芒畢露","糜夫人","刀光血影","樂進","暗箭傷人","呂布"],["龐德","無堅不摧","糜夫人","金靈蟾","無堅不陷","樂進","粉身碎骨","諸葛亮","畫地為牢","姜維","暗箭傷人","龐德","碎骨盾斬","凌統","無堅不陷","樂進","畫地為牢","孫權","策謀颶風","樂進","無堅不陷","凌統","策謀颶風","黃月英"],["糜夫人","暗箭傷人","暗箭傷人","龐德","鋒芒畢露","孫權","無堅不陷","樂進","無堅不陷","馬騰","粉身碎骨","靈嘶貓","畫地為牢","諸葛亮","無堅不陷","樂進","刀光血影","諸葛亮","策謀颶風","姜維","無堅不陷","孫堅","無堅不摧","孫權","畫地為牢","龐德","粉身碎骨","凌統","碎骨盾斬","糜夫人","無堅不摧","暗箭傷人","樂進","鋒芒畢露","諸葛亮","策謀颶風","靈嘶貓","策謀颶風","龐德","天工造物","呂布","無堅不陷","樂進","碎骨盾斬","諸葛亮"],["無堅不陷","畫地為牢","姜維","疾風斬影","靈嘶貓","暗箭傷人","龐德","碎骨盾斬","凌統","鋒芒畢露","龐德","無堅不摧","糜夫人","金靈蟾","無堅不陷","樂進","粉身碎骨","諸葛亮","孫權","策謀颶風","樂進","無堅不陷","凌統","策謀颶風","黃月英","粉身碎骨","呂布","無堅不陷","糜夫人","策謀颶風","樂進","刀光血影","龐德","畫地為牢","呂布","畫地為牢","龐德","粉身碎骨","諸葛亮","樂進","碎骨盾斬","孫權","無堅不摧","孫堅","鋒芒畢露"],["無堅不陷","金靈蟾","諸葛亮","策謀颶風","龐德","鋒芒畢露","糜夫人","刀光血影","樂進","無堅不陷","黃月英","粉身碎骨","龐德","鋒芒畢露","凌統","靈嘶貓","碎骨盾斬","諸葛亮","畫地為牢","樂進","暗箭傷人","孫權","無堅不摧","龐德","疾風斬影","糜夫人","碎骨盾斬","粉身碎骨","孫堅","鋒芒畢露","凌統","暗箭傷人","龐德","策謀颶風","樂進","無堅不陷","姜維","暗箭傷人","呂布","畫地為牢","諸葛亮","無堅不摧","靈嘶貓","無堅不陷","孫權"],["麋夫人","暗箭傷人","暗箭傷人","龐德","鋒芒畢露","孫權","無堅不摧","樂進","無堅不摧","馬朧","粉身碎骨","靈嘶貓","畫地為牢","諸葛亮","無堅不摧","樂進","刀光血影","諸葛亮","策謀颶風","姜維","無堅不摧","孫堅","無堅不摧","孫權","畫地為牢","龐德","粉身碎骨","凌統","碎骨盾斬","麋夫人","無堅不摧","暗箭傷人","樂進","鋒芒畢露","諸葛亮","策謀颶風","靈嘶貓","策謀颶風","龐德","天工造物","呂布","無堅不摧","樂進","碎骨盾斬","諸葛亮"],["無堅不摧","張角","策謀颶風","諸葛亮","鋒芒畢露","凌統","靈嘶貓","暗箭傷人","凌統","碎骨盾斬","樂進","暗箭傷人","孫權","靈嘶貓","畫地為牢","暗箭傷人","靈嘶貓","姜維","撒豆成兵","凌統","鋒芒畢露","諸葛亮","策謀颶風","呂布","姜維","畫地為牢","靈嘶貓","呂布","粉身碎骨","黃月英","碎骨盾斬","樂進","無堅不摧","靈嘶貓","麋夫人","鋒芒畢露","諸葛亮","姜維","粉身碎骨","樂進","畫地為牢","姜維","天工造物","樂進","靈嘶貓"],["無堅不摧","麋夫人","粉身碎骨","黃月英","碎骨盾斬","樂進","策謀颶風","孫權","鋒芒畢露","龐德","暗箭傷人","姜維","碎骨盾斬","太極熊貓","樂進","畫地為牢","龐德","鋒芒畢露","姜維","暗箭傷人","靈嘶貓","策謀颶風","馬朧","麋夫人","粉身碎骨","孫權","碎骨盾斬","樂進","天工造物","凌統","鋒芒畢露","呂布","畫地為牢","龐德","無堅不摧","靈嘶貓","無堅不摧","無堅不摧","凌統","無堅不摧","靈嘶貓","粉身碎骨","樂進","撒豆成兵","凌統"],["無堅不摧","畫地為牢","姜維","疾風斬影","靈嘶貓","暗箭傷人","龐德","碎骨盾斬","凌統","鋒芒畢露","龐德","無堅不摧","麋夫人","金靈蟾","無堅不摧","樂進","粉身碎骨","諸葛亮","孫權","策謀颶風","樂進","無堅不摧","凌統","策謀颶風","黃月英","粉身碎骨","呂布","無堅不摧","麋夫人","策謀颶風","樂進","刀光血影","龐德","畫地為牢","呂布","畫地為牢","龐德","粉身碎骨","諸葛亮","樂進","碎骨盾斬","孫權","無堅不摧","孫堅","鋒芒畢露"],["無堅不摧","金靈蟾","諸葛亮","策謀颶風","龐德","鋒芒畢露","麋夫人","刀光血影","樂進","無堅不摧","黃月英","粉身碎骨","龐德","鋒芒畢露","凌統","靈嘶貓","粉身碎骨","諸葛亮","畫地為牢","樂進","暗箭傷人","孫權","無堅不摧","龐德","疾風斬影","麋夫人","碎骨盾斬","粉身碎骨","孫堅","鋒芒畢露","凌統","暗箭傷人","龐德","策謀颶風","樂進","無堅不摧","姜維","暗箭傷人","呂布","畫地為牢","諸葛亮","無堅不摧","靈嘶貓","無堅不摧","孫權"],["暗箭傷人","樂進","碎骨盾斬","靈嘶貓","無堅不摧","麋夫人","疾風斬影","龐德","碎骨盾斬","呂布","諸葛亮","畫地為牢","孫權","粉身碎骨","金靈蟾","樂進","碎骨盾斬","凌統","無堅不摧","龐德","策謀颶風","諸葛亮","天工造物","姜維","畫地為牢","樂進","暗箭傷人","麋夫人","鋒芒畢露","靈嘶貓","無堅不摧","龐德","無堅不摧","黃月英","策謀颶風","碎骨盾斬","樂進","粉身碎骨","孫權","無堅不摧","諸葛亮","無堅不摧","馬朧","鋒芒畢露","麋夫人"]]};
+const SETS={a:new Set(SEQS.a.flat()),b:new Set(SEQS.b.flat())};
+const MAX=5;
+let fSlot=null,fIdx=null,active={a:null,b:null};
+
+function buildChains(){
+  ['a','b'].forEach(s=>{
+    const c=document.getElementById('ch-'+s);
+    c.innerHTML='';
+    for(let i=0;i<MAX;i++){
+      const row=document.createElement('div');row.className='c-row';
+      const num=document.createElement('span');num.className='c-num';num.textContent=i+1;
+      const arr=document.createElement('span');arr.className='c-arr';arr.textContent=i===0?'▶':'↓';
+      const inp=document.createElement('input');
+      inp.type='text';inp.className='c-inp';inp.id='ci-'+s+'-'+i;
+      inp.placeholder=i===0?'第 1 張（必填）':'第 '+(i+1)+' 張（選填）';
+      inp.autocomplete='off';
+      inp.oninput=()=>onInp(s,i,inp.value);
+      inp.onfocus=()=>{fSlot=s;fIdx=i;onInp(s,i,inp.value);};
+      inp.onblur=()=>setTimeout(()=>{if(fSlot===s&&fIdx===i)hideSug(s);},160);
+      inp.onkeydown=e=>{
+        if(e.key==='Enter'){hideSug(s);go(s);}
+        if(e.key==='Tab'&&i<MAX-1){e.preventDefault();document.getElementById('ci-'+s+'-'+(i+1)).focus();}
+      };
+      const clr=document.createElement('button');clr.className='c-clr';clr.textContent='✕';
+      clr.onclick=()=>{inp.value='';inp.classList.remove('has');hideSug(s);inp.focus();};
+      row.append(num,arr,inp,clr);c.appendChild(row);
+    }
+  });
+}
+
+function onInp(s,i,v){
+  document.getElementById('ci-'+s+'-'+i).classList.toggle('has',v.trim().length>0);
+  const sg=document.getElementById('sg-'+s);sg.innerHTML='';
+  if(!v.trim())return;
+  const m=[...SETS[s]].filter(c=>c.includes(v.trim())).slice(0,12);
+  m.forEach(name=>{
+    const b=document.createElement('button');b.className='sug '+s;b.textContent=name;
+    b.onmousedown=e=>{
+      e.preventDefault();
+      const inp=document.getElementById('ci-'+s+'-'+i);
+      inp.value=name;inp.classList.add('has');sg.innerHTML='';
+      if(i<MAX-1){const nx=document.getElementById('ci-'+s+'-'+(i+1));if(!nx.value)nx.focus();}
+    };
+    sg.appendChild(b);
+  });
+}
+function hideSug(s){document.getElementById('sg-'+s).innerHTML='';}
+
+function getChain(s){
+  const v=[];
+  for(let i=0;i<MAX;i++){
+    const val=document.getElementById('ci-'+s+'-'+i).value.trim();
+    if(val)v.push(val); else break;
+  }
+  return v;
+}
+
+function go(s){
+  hideSug(s);
+  const chain=getChain(s);
+  if(!chain.length)return;
+  const poss=[];
+  for(let si=0;si<SEQS[s].length;si++){
+    const seq=SEQS[s][si];
+    for(let idx=0;idx<=seq.length-chain.length;idx++){
+      let ok=true;
+      for(let ci=0;ci<chain.length;ci++){if(seq[idx+ci]!==chain[ci]){ok=false;break;}}
+      if(ok){const after=seq.slice(idx+chain.length,idx+chain.length+20);if(after.length)poss.push({si,idx,after});}
+    }
+  }
+  // match bar
+  const mb=document.getElementById('mb-'+s);
+  const md=document.getElementById('md-'+s);
+  const mt=document.getElementById('mt-'+s);
+  mb.style.display='flex';
+  if(!poss.length){md.className='mdot n';mt.textContent='找不到此組合，試試減少輸入張數';}
+  else if(poss.length===1){md.className='mdot g';mt.textContent='找到 1 筆，結果唯一最精準';}
+  else if(poss.length<=3){md.className='mdot g';mt.textContent='找到 '+poss.length+' 種可能';}
+  else{md.className='mdot w';mt.textContent='找到 '+poss.length+' 種可能，可再多輸入幾張縮小範圍';}
+  active[s]={chain,poss};
+  render();
+}
+
+function rst(s){
+  for(let i=0;i<MAX;i++){const inp=document.getElementById('ci-'+s+'-'+i);inp.value='';inp.classList.remove('has');}
+  hideSug(s);
+  document.getElementById('mb-'+s).style.display='none';
+  active[s]=null;render();
+}
+
+function render(){
+  const area=document.getElementById('results');
+  const blocks=[];
+  const cm={a:'var(--red)',b:'var(--teal)'};
+  for(const s of['a','b']){
+    const r=active[s];if(!r)continue;
+    const{chain,poss}=r;const lbl=s.toUpperCase();const col=cm[s];
+    const qHtml=chain.map((c,i)=>(i>0?'<span class="q-arr">→</span>':'')+
+      '<span class="q-chip">'+c+'</span>').join('');
+    let inner='';
+    if(!poss.length){
+      inner='<div class="no-res">在 '+lbl+' 槽找不到此組合<div class="no-res-hint">試試減少輸入張數，或確認卡名</div></div>';
+    } else {
+      inner='<div class="poss-list">'+poss.map((p,i)=>{
+        const sl=SEQS[s].length>1?'序列#'+(p.si+1)+'・第'+(p.idx+1)+'張起':'第'+(p.idx+1)+'張起';
+        return '<div class="poss"><div class="poss-h '+s+'">'+
+          '<span class="poss-n '+s+'">第 '+(i+1)+' 種可能</span>'+
+          '<span class="poss-meta">（'+sl+'）</span>'+
+          '<span style="margin-left:auto;font-size:10px;color:var(--ink-f)">'+p.after.length+'張</span></div>'+
+          '<div class="card-seq">'+
+          p.after.map((c,j)=>'<div class="chip"><span class="cp">+'+(j+1)+'</span><span class="cn">'+c+'</span></div>').join('')+
+          '</div></div>';
+      }).join('')+'</div>';
+    }
+    blocks.push('<div class="res-block '+s+'">'+
+      '<div class="res-head '+s+'">'+
+      '<span style="width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;'+
+      'font-family:Noto Serif TC,serif;display:inline-flex;align-items:center;justify-content:center;'+
+      'background:'+col+';color:#fff;flex-shrink:0">'+lbl+'</span>'+
+      '<span class="res-ttl '+s+'">'+lbl+' 槽查詢結果</span>'+
+      '<span class="res-cnt">'+(poss.length?poss.length+'種可能':'查無結果')+'</span></div>'+
+      '<div class="res-query">查詢：'+qHtml+'</div>'+inner+'</div>');
+  }
+  area.innerHTML=blocks.join('');
+}
+buildChains();
+</script>
+</body>
+</html>
